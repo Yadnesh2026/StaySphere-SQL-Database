@@ -1,20 +1,36 @@
-const mongoose = require("mongoose")
+const { DataTypes, Model } = require("sequelize");
+const sequelize = require("../config/database");
 
-const reviewSchema = new mongoose.Schema({
-    comment:String,
-    rating:[{
-        type:Number,
-        min:1,
-        max:5
-    }],
-    createdAt:{
-        type:Date,
-        default:Date.now()
-    },
-    author:{
-        type: mongoose.Schema.Types.ObjectId,
-        ref:"User",
-    },
-});
+class Review extends Model {}
 
-module.exports = mongoose.model("Review",reviewSchema)
+Review.init(
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      primaryKey: true,
+    },
+    comment: {
+      type: DataTypes.TEXT,
+      allowNull: false,
+    },
+    rating: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      validate: {
+        min: 1,
+        max: 5,
+      },
+    },
+  },
+  {
+    sequelize,
+    modelName: "Review",
+    tableName: "reviews",
+    timestamps: true,
+    updatedAt: false,
+    createdAt: "createdAt",
+  }
+);
+
+module.exports = Review;

@@ -1,50 +1,48 @@
-const User = require("../models/user")
+const bcrypt = require("bcrypt");
+const { User } = require("../models");
 
-
-module.exports.RenderSignUpForm =async (req,res)=>{
-    res.render("users/signup.ejs")
+module.exports.RenderSignUpForm = async (req, res) => {
+  res.render("users/signup.ejs");
 };
 
-module.exports.SignUp = async (req,res,next)=>{
-    try{
-        let {username,password,email} =req.body;
-    let newUser = new User({username,email});
-    const user =  await User.register(newUser,password);
-    console.log(user);
+module.exports.SignUp = async (req, res, next) => {
+  try {
+    const { username, password, email } = req.body;
+    const passwordHash = await bcrypt.hash(password, 10);
+    const user = await User.create({ username, email, passwordHash });
 
-    req.login(user,(err)=>{///Automatically Login when sign up using re.login(err)
-        if(err){
-            next(err);
-        }
-         req.flash("success","Welcome to StaySphere!!")
-         res.redirect("/listings");
-    })
+    req.login(user.get({ plain: true }), (err) => {
+      if (err) {
+        return next(err);
+      }
 
-    }catch(e){
-        req.flash("error","This user is already registered")
-        res.redirect("/signup");
+      req.flash("success", "Welcome to StaySphere!!");
+      res.redirect("/listings");
+    });
+  } catch (error) {
+    req.flash("error", "This user is already registered");
+    res.redirect("/signup");
+  }
+};
+
+module.exports.RenderLoginForm = (req, res) => {
+  res.render("users/login.ejs");
+};
+
+module.exports.Login = async (req, res) => {
+  req.flash("success", "Welcome to StaySphere");
+  const redirectUrl = req.session.redirectUrl || "/listings";
+  delete req.session.redirectUrl;
+  res.redirect(redirectUrl);
+};
+
+module.exports.Logout = (req, res, next) => {
+  req.logout((err) => {
+    if (err) {
+      return next(err);
     }
-};
 
-module.exports.RenderLoginForm =(req,res)=>{
-    res.render("users/login.ejs")
+    req.flash("success", "You are logged out!! ");
+    res.redirect("/listings");
+  });
 };
-
-//After Successfull Login
-module.exports.Login = async(req,res)=>{
-        req.flash("success","Welcome to StaySphere");
-        //For redirection
-        let redirectUrl = req.session.redirectUrl || "/listings";
-        delete req.session.redirectUrl; // VERY IMPORTANT
-        res.redirect(redirectUrl);
-};
-
-module.exports.Logout = (req,res,next)=>{
-    req.logout((err)=>{
-        if(err){
-            next(err)
-        }
-        req.flash("success","You are logged out!! ");
-        res.redirect("/listings")
-    })
-}

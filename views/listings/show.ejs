@@ -20,10 +20,10 @@
           <p class="text-muted"><%= listing.location %>, <%= listing.country %></p>
 
           <%# This shows only the owner can edit and delete their own listing %>
-           <% if(currUser && listing.owner._id.equals(currUser._id)){%>
+           <% if(currUser && listing.ownerId === currUser.id){%>
             <div class="d-flex gap-2 mt-3">
-              <a href="/listings/<%= listing._id %>/edit" class="btn btn-outline-dark">Edit</a>
-              <form method="post" action="/listings/<%=listing._id%>?_method=DELETE">
+              <a href="/listings/<%= listing.id %>/edit" class="btn btn-outline-dark">Edit</a>
+              <form method="post" action="/listings/<%=listing.id%>?_method=DELETE">
                 <button class="btn btn-dark">Delete</button>
               </form>
             </div>
@@ -51,7 +51,7 @@
       <div class="card mt-4 shadow-sm border-0 rounded-4">
         <div class="card-body p-4">
           <h4>Leave a Review</h4>
-          <form action="/listings/<%=listing._id%>/reviews" method="post" novalidate class="needs-validation">
+          <form action="/listings/<%=listing.id%>/reviews" method="post" novalidate class="needs-validation">
             <fieldset class="starability-slot">
             <legend>Rating :</legend>
             <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="3" checked aria-label="No rating." />
@@ -91,7 +91,7 @@
                 <h5 class="card-title">@<%= review.author.username%></h5>
                  <p class="starability-result" data-rating="<%= review.rating %>"></p>
                 <p><%= review.comment %></p>
-                <form method="post" action="/listings/<%=listing._id%>/reviews/<%=review._id%>?_method=DELETE">
+                <form method="post" action="/listings/<%=listing.id%>/reviews/<%=review.id%>?_method=DELETE">
                   <button class="btn btn-sm btn-outline-dark">Delete</button>
                 </form>
               </div>
@@ -104,8 +104,8 @@
 
       <h3>Where you'll be :</h3>
       <div id="map"
-      data-lat="<%= listing.geometry.coordinates[1] %>"
-      data-lng="<%= listing.geometry.coordinates[0] %>">
+      data-lat="<%= listing.latitude %>"
+      data-lng="<%= listing.longitude %>">
       </div>
       
     <script src="/js/map.js"></script>

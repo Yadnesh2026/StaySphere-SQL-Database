@@ -1,21 +1,42 @@
-const mongoose =require("mongoose");
+require("dotenv").config();
+
+const { sequelize, Listing, ListingCategory } = require("../models");
 const initData = require("./data.js");
-const Listing = require("../models/listing.js")
 
-main().then(()=>console.log("connected to db"))
-.catch((err)=>console.log(err))
+async function seedDatabase() {
+  await sequelize.authenticate();
+  await sequelize.sync();
 
-async function main() {
-    await mongoose.connect('mongodb://127.0.0.1:27017/wanderlust');
-};
+  await ListingCategory.destroy({ where: {} });
+  await Listing.destroy({ where: {} });
 
-const initDB = async ()=>{
-    await Listing.deleteMany({});////To delete the listings
-     initData.data = initData.data.map((obj)=>
-        ({...obj, owner:'6967a1b04036d7adac80f368'
-      }))///Add owner in data
-    await Listing.insertMany(initData.data);
-    console.log("Data was runn")
+  for (const item of initData.data) {
+    const listing = await Listing.create({
+      title: item.title,
+      description: item.description,
+      price: item.price,
+      location: item.location,
+      country: item.country,
+      imageUrl: item.image?.url,
+      imageFilename: item.image?.filename || null,
+      latitude: item.geometry?.coordinates?.[1] || 0,
+      longitude: item.geometry?.coordinates?.[0] || 0,
+      ownerId: 1,
+    });
+
+    if (Array.isArray(item.categories) && item.categories.length > 0) {
+      await ListingCategory.bulkCreate(
+        item.categories.map((category) => ({
+          listingId: listing.id,
+          category,
+        }))
+      );
+    }
+  }
+
+  console.log("Seed data inserted into MySQL");
 }
 
-initDB();
+seedDatabase().catch((error) => {
+  console.log(error);
+});

@@ -1,6 +1,6 @@
 # 🌍 StaySphere — Accommodation Booking Platform
 
-StaySphere is a full-stack accommodation booking platform built using the MERN stack (MongoDB, Express.js, React.js, Node.js). The application allows users to browse property listings, view details, and manage bookings through a responsive and user-friendly interface.
+StaySphere is a full-stack accommodation booking platform built using Node.js, Express.js, EJS, and MySQL. The application allows users to browse property listings, view details, and manage bookings through a responsive and user-friendly interface.
 
 ---
 
@@ -33,7 +33,7 @@ StaySphere is a full-stack accommodation booking platform built using the MERN s
 
 ### Database
 
-* MongoDB
+* MySQL
 
 ### Tools & Deployment
 
@@ -86,7 +86,7 @@ StaySphere/
 
 ## 🎯 Purpose
 
-This project was developed to practice full-stack development using the MERN stack and to implement real-world booking platform features including authentication, REST API integration, and scalable architecture.
+This project was developed to practice full-stack development using Express and MySQL and to implement real-world booking platform features including authentication, REST API integration, and scalable architecture.
 
 ---
 

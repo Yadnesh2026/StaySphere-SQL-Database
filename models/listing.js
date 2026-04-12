@@ -1,60 +1,69 @@
-const mongoose = require("mongoose");
-const Schema =mongoose.Schema;
-const Review = require("./reviews.js");
+const { DataTypes, Model } = require("sequelize");
+const sequelize = require("../config/database");
 
-const listingSchema =  new Schema({
-    title:{
-        type:String,
-        required:true
+class Listing extends Model {}
+
+Listing.init(
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      primaryKey: true,
     },
-    description:String,
-    image:{
-        filename: String,
-        url: String
-        // type:String,
-        // required:true,
-        // set:(v) => v === "" ? "https://unsplash.com/photos/a-tree-in-a-lake-x6EyvkhT9ZU":v
+    title: {
+      type: DataTypes.STRING,
+      allowNull: false,
     },
-    price:Number,
-    location:String,
-    country:String, geometry: {
-    type: {
-      type: String,
-      enum: ["Point"],
-      required: true
+    description: {
+      type: DataTypes.TEXT,
+      allowNull: false,
     },
-    coordinates: {
-      type: [Number],
-      required: true
-    }
+    imageUrl: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue:
+        "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80",
+      field: "image_url",
+    },
+    imageFilename: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      field: "image_filename",
+    },
+    price: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+      defaultValue: 0,
+    },
+    location: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    country: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    latitude: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+      defaultValue: 0,
+    },
+    longitude: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+      defaultValue: 0,
+    },
+    ownerId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      field: "owner_id",
+    },
   },
-    reviews:[{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"Review"
-    }],
-    owner:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"User",
-    },categories:{///Implement by your self
-        type:[String],
-        enum:[ "trending",
-        "rooms",
-        "iconic-cities",
-        "pools",
-        "camping",
-        "farms",
-        "metro",
-        "domes",
-        "5-star"],
-    }
-});
+  {
+    sequelize,
+    modelName: "Listing",
+    tableName: "listings",
+  }
+);
 
-///To delete all the reviews when we delete listing from an hotel
-listingSchema.post("findOneAndDelete",async (listing)=>{
-    if(listing){
-        await Review.deleteMany({_id:{$in: listing.reviews}});
-    }
-})
-
-const Listing = mongoose.model("Listing",listingSchema);
 module.exports = Listing;
